@@ -41,9 +41,9 @@ flowchart TB
     Resolver -. tenantId on every protected operation .-> Repositories
 ```
 
-All tenants share the same database, while membership checks and explicit
-`tenantId` filtering enforce isolation at the application boundary and in
-the tested repository queries.
+Tutti i tenant condividono lo stesso database; i controlli sulle membership e
+il filtro esplicito per `tenantId` garantiscono l'isolamento ai confini
+dell'applicazione e nelle query dei repository coperte dai test.
 
 ## Cosa dimostra questo progetto
 
