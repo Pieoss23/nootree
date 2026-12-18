@@ -1,5 +1,10 @@
 # nootree
 
+[![CI](https://github.com/Pieoss23/nootree/actions/workflows/ci.yml/badge.svg)](https://github.com/Pieoss23/nootree/actions/workflows/ci.yml)
+![Next.js](https://img.shields.io/badge/Next.js-16.2.12-000000?logo=nextdotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Gestionale SaaS **multi-tenant** per studi di nutrizione: più studi sullo
 stesso database, ciascuno che vede soltanto i propri dati. Pazienti, piani
 alimentari, appuntamenti, ricette e fatturazione, con isolamento fra tenant
@@ -10,6 +15,35 @@ verificato dai test, non solo dichiarato.
 > [docs/product/milestone-01-scope.md](docs/product/milestone-01-scope.md),
 > e i problemi ancora aperti in
 > [docs/audit/open-risks.md](docs/audit/open-risks.md).
+
+## Architettura in breve
+
+```mermaid
+flowchart TB
+    UI[Next.js UI and route handlers] --> Auth[Authentication boundary]
+    Auth --> Resolver[Active tenant resolver]
+    Resolver --> Modules
+
+    subgraph Modules[Domain modules]
+        Patients[Patients]
+        Plans[Plans and entitlements]
+        Appointments[Appointments]
+        Billing[Billing]
+        Notifications[Notifications]
+        Audit[Audit]
+    end
+
+    Modules --> Repositories[Tenant-aware repositories]
+    Repositories --> ORM[Drizzle ORM]
+    ORM --> DB[(Shared PostgreSQL database)]
+
+    Memberships[Memberships and roles] --> Resolver
+    Resolver -. tenantId on every protected operation .-> Repositories
+```
+
+All tenants share the same database, while membership checks and explicit
+`tenantId` filtering enforce isolation at the application boundary and in
+the tested repository queries.
 
 ## Cosa dimostra questo progetto
 
